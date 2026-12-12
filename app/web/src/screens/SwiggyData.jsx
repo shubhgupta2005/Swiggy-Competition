@@ -40,7 +40,7 @@ export default function SwiggyData() {
             <button className="btn small ghost" disabled={!o.live || running} onClick={() => run("all")}>Compare all campuses · ~3 min</button>
           </div>
         </div>
-        {!o.live && <p className="warn">Connect Swiggy (top right) to run a sweep. {h ? "Showing the last sweep, which the pool also uses." : ""}</p>}
+        {!o.live && <p className="warn">{o.demo ? "This online demo has no Swiggy connection. The full app sweeps real Swiggy restaurants, menus, prices and offers around campus." : `Connect Swiggy (top right) to run a sweep. ${h ? "Showing the last sweep, which the pool also uses." : ""}`}</p>}
         {err && <p className="error">{err}</p>}
         {j?.startedAt && (
           <div>

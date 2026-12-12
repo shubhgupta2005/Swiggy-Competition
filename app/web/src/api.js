@@ -1,3 +1,8 @@
+import { demoApi } from "./demoApi.js";
+
+// The GitHub Pages build (VITE_DEMO=1) has no server: it runs the same logic in the browser on sample data.
+export const DEMO = import.meta.env.VITE_DEMO === "1";
+
 async function req(path, opts = {}) {
   const res = await fetch(path, opts);
   const data = await res.json().catch(() => ({}));
@@ -6,7 +11,7 @@ async function req(path, opts = {}) {
 }
 const json = (body) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-export const api = {
+const serverApi = {
   status: () => req("/api/status"),
   menu: () => req("/api/menu"),
   useSampleMenu: () => req("/api/menu/sample", { method: "POST" }),
@@ -37,6 +42,7 @@ export const api = {
   resetDemo: () => req("/api/demo/reset", { method: "POST" }),
   resetRatings: () => req("/api/demo/reset-ratings", { method: "POST" }),
 };
+export const api = DEMO ? demoApi : serverApi;
 
 // Sequential orange ramp for Skip Score (light → dark = low → high).
 const RAMP = ["#fff4e6", "#ffd8a8", "#ffa94d", "#f76707", "#d9480f", "#a52a00"];

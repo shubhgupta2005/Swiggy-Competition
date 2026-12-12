@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api, DEMO } from "./api.js";
 import Overview from "./screens/Overview.jsx";
 import MenuScreen from "./screens/MenuScreen.jsx";
 import ScoreScreen from "./screens/ScoreScreen.jsx";
@@ -39,7 +39,7 @@ export default function App() {
   useEffect(() => {
     refreshStatus();
     const q = new URLSearchParams(location.search).get("swiggy");
-    if (q) history.replaceState(null, "", "/");
+    if (q) history.replaceState(null, "", location.pathname);
   }, []);
 
   const live = status?.swiggy?.connected;
@@ -64,13 +64,15 @@ export default function App() {
             </span>
           </button>
           <div className="mcp">
-            {status ? (
+            {DEMO ? (
+              <span className="conn" title="This online demo runs entirely in your browser on sample data. The full app connects to Swiggy."><i />Online demo · sample data</span>
+            ) : status ? (
               <span className={`conn ${live ? "on" : ""}`} title={live ? "Restaurants, menus and carts come from Swiggy right now" : "Swiggy isn't connected, so screens use sample or saved Swiggy data"}>
                 <i />{live ? "Swiggy connected" : <>Swiggy not connected<span className="hide-sm"> · sample data</span></>}
               </span>
             ) : <span className="conn off"><i />Server offline</span>}
             {live && status.swiggy.deliveringTo && <span className="muted tiny hide-sm">to {status.swiggy.deliveringTo}</span>}
-            {live ? (
+            {DEMO ? null : live ? (
               <button className="link" onClick={() => api.logoutSwiggy().then(refreshStatus)}>Disconnect</button>
             ) : (
               <a className="btn small ghost" href="/auth/swiggy/login">Connect Swiggy</a>

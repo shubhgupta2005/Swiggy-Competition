@@ -72,6 +72,9 @@ export default function MenuScreen() {
             <button className="btn" onClick={startTyping}>Start typing Monday's dinner</button>
             <button className="btn ghost" onClick={() => { setEditing(null); api.useSampleMenu().then(setMenu); }}>Reset to the sample menu</button>
             {err && <p className="error">{friendlyErr}</p>}
+            {engine.engine === "demo" ? (
+              <p className="tiny muted">In the full app, AI reads this straight from a photo of the menu board.</p>
+            ) : (
             <details className="engine">
               <summary><i className="dot sim" />Read photos automatically (optional, free)</summary>
               <p className="tiny muted">
@@ -79,6 +82,7 @@ export default function MenuScreen() {
                 No account or API key needed. The upload box appears here once it's ready.
               </p>
             </details>
+            )}
           </div>
         ) : (
         <div className="card upload">

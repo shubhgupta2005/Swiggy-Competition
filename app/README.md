@@ -109,3 +109,15 @@ Dish aversion starts from a seed list and is replaced by survey data. `base`/`ma
   It has no ₹ or → glyphs, so Inter (Google Fonts) stays in the font stack for those characters.
 - **BorderGlow** (`web/src/components/BorderGlow.jsx`, from React Bits) adds an orange edge glow on hover to
   the Overview cards and the Unit economics card. Change the colours in `Glow` in `web/src/ui.jsx`.
+
+## Online demo (GitHub Pages)
+
+`.github/workflows/pages.yml` builds a **browser-only demo** on every push to `main` and publishes it at
+`https://<owner>.github.io/Swiggy-Competition/`. It runs the same Skip Score, pool, rider and impact logic in the
+browser (`web/src/demoApi.js`, which imports the server's scoring code) on sample data, and saves changes in the
+visitor's browser. It has no Swiggy connection and no photo reading: those need the full app above.
+
+One-time setup: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+To build it locally: `cd web && VITE_DEMO=1 npx vite build && npx vite preview`.
+
+Note: the site is public. The competition rules ask teams not to publish the prototype publicly without Swiggy's approval.
