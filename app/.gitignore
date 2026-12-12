@@ -1,0 +1,7 @@
+node_modules/
+dist/
+server/.env
+server/.swiggy-auth.json
+server/.state.json
+server/swiggy-data/
+server/.swiggy-cache.json

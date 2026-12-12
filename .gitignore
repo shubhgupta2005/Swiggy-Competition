@@ -1,0 +1,16 @@
+# Dependencies and builds
+node_modules/
+dist/
+
+# Secrets and private local data (never commit)
+.env
+*.env.local
+app/server/.env
+app/server/.swiggy-auth.json
+app/server/.swiggy-cache.json
+app/server/.state.json
+app/server/swiggy-data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
