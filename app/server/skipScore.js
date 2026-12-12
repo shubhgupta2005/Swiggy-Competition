@@ -18,7 +18,7 @@ export function dishAversion(dish, aversionMap = DISH_AVERSION) {
 }
 
 // A staple is a dish made only of staple words plus simple modifiers ("Jeera Rice", "Boondi Raita").
-const STAPLE_MODIFIERS = ["jeera", "butter", "plain", "steamed", "tawa", "boondi", "onion", "green", "tandoori", "fried"];
+const STAPLE_MODIFIERS = ["jeera", "butter", "plain", "steamed", "tawa", "boondi", "onion", "green", "tandoori", "fried", "white", "coconut", "peanut", "loose", "tomato"];
 const isStaple = (dish) => {
   const words = norm(dish).split(" ").filter(Boolean);
   return words.some((w) => STAPLE_KEYWORDS.includes(w)) && words.every((w) => STAPLE_KEYWORDS.includes(w) || STAPLE_MODIFIERS.includes(w));
