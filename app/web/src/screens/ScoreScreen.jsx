@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, scoreColor, scoreInk } from "../api.js";
+import { api } from "../api.js";
+import { ScreenHeader, Term } from "../ui.jsx";
 
 export default function ScoreScreen({ today, onOpenPool }) {
   const [data, setData] = useState(null);
@@ -19,27 +20,37 @@ export default function ScoreScreen({ today, onOpenPool }) {
   };
   const setSize = async (v) => { await api.saveSettings({ hostelSize: v }); load(); };
 
+  const poolNights = data.days.filter((d) => d.poolOpen);
+
   return (
     <section>
-      <p className="kicker">Step 2 · The day before</p>
-      <h1>Skip Score: this week's dinners</h1>
-      <p className="lead">0–100: how likely the hostel is to skip the mess. At 70+ a hostel pool opens for that night.</p>
+      <ScreenHeader step={2} who="system" when="The day before"
+        title="Which dinners will students skip?"
+        lead={<>Each dinner gets a <Term>Skip Score</Term> from 0 to 100, based on how much students dislike the dishes on the menu. At 70 or above, a <Term>hostel pool</Term> opens for that night, a day in advance.</>} />
 
       <div className="card">
+        <div className="row between score-summary">
+          <p>
+            <b>{poolNights.length} pool night{poolNights.length === 1 ? "" : "s"} this week</b>
+            {poolNights.length > 0 && <span className="muted">: {poolNights.map((d) => `${d.day} (${d.worstDish})`).join(", ")}</span>}
+          </p>
+          <span className="legend-inline"><i className="sw low" />Below 70: normal night <i className="sw high" />70+: pool opens</span>
+        </div>
         <div className="heatmap" role="list">
           {data.days.map((d) => (
             <button
               key={d.day}
               role="listitem"
-              className={`cell ${sel === d.day ? "sel" : ""}`}
-              style={{ background: scoreColor(d.score), color: scoreInk(d.score) }}
+              className={`cell ${d.poolOpen ? "hot" : ""} ${sel === d.day ? "sel" : ""}`}
               onClick={() => setSel(d.day)}
               onMouseEnter={() => setHover(d.day)}
               onMouseLeave={() => setHover(null)}
-              aria-label={`${d.day}: Skip Score ${d.score}, ${d.menu.join(", ")}`}
+              aria-label={`${d.day}: Skip Score ${d.score}, ${d.menu.join(", ")}${d.poolOpen ? ", pool night" : ""}`}
+              aria-pressed={sel === d.day}
             >
               <span className="d">{d.day}{d.day === today ? " · today" : ""}</span>
               <span className="s">{d.score}</span>
+              <span className="bar"><i style={{ width: `${d.score}%` }} /><em style={{ left: "70%" }} /></span>
               <span className="m">{d.score >= 50 ? d.worstDish : d.menu[0]}</span>
               {d.poolOpen && <span className="flag">Pool night</span>}
               {hover === d.day && (
@@ -50,17 +61,13 @@ export default function ScoreScreen({ today, onOpenPool }) {
             </button>
           ))}
         </div>
-        <div className="legend-ramp">
-          <span>0 · will eat at mess</span>
-          <div className="ramp">{[5, 25, 42, 58, 75, 95].map((s) => <i key={s} style={{ background: scoreColor(s) }} />)}</div>
-          <span>100 · will skip</span>
-        </div>
+        <p className="muted tiny">Click a night to see why it scored that way.</p>
       </div>
 
       {day && (
         <div className="grid2">
           <div className="card">
-            <h3>{day.day} dinner: why {day.score}?</h3>
+            <h3>Why {day.day} scored {day.score}</h3>
             <p className="muted">{day.menu.join(" · ")}</p>
             <table className="breakdown">
               <tbody>
@@ -70,13 +77,14 @@ export default function ScoreScreen({ today, onOpenPool }) {
                 <tr className="total"><td>Skip Score</td><td>{day.score}</td></tr>
               </tbody>
             </table>
+            <p className="muted tiny">Add context the menu can't see:</p>
             <div className="chips">
               <button className={`chip ${ctx.examEve ? "on" : ""}`} onClick={() => toggle("examEve")}>📚 Exam eve</button>
               <button className={`chip ${ctx.rain ? "on" : ""}`} onClick={() => toggle("rain")}>🌧 Rain</button>
             </div>
           </div>
           <div className="card">
-            <h3>Forecast</h3>
+            <h3>What it means for {day.day} night</h3>
             <label className="field">Students in hostel
               <input type="number" defaultValue={data.hostelSize} min="50" step="50" onBlur={(e) => setSize(e.target.value)} />
             </label>
@@ -84,7 +92,7 @@ export default function ScoreScreen({ today, onOpenPool }) {
             {day.poolOpen ? (
               <button className="btn" onClick={() => onOpenPool(day.day)}>Open the {day.day} hostel pool →</button>
             ) : (
-              <p className="muted">Score below 70: no pool tonight. Students order as usual.</p>
+              <p className="muted">Below 70, so no pool: students eat at the mess or order as usual. Pick a darker night above to open a pool.</p>
             )}
           </div>
         </div>

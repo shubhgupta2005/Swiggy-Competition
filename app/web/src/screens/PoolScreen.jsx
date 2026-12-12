@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, rupee } from "../api.js";
 import Stage, { foodEmoji } from "./Stage.jsx";
+import { Source, sourceKind } from "../ui.jsx";
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -28,12 +29,13 @@ export default function PoolScreen({ day, live, onPick }) {
 
   return (
     <Stage
-      kicker="Step 3 · Student · 5:30 pm"
-      title={`${pool.worstDish} tonight? Bunk the mess together.`}
+      step={3} who="student" when="5:30 pm, before dinner"
+      title={`${pool.worstDish} tonight? Skip the mess together.`}
+      lead="The phone shows what a student sees. Watch the counter: other students in the hostel are joining the pool."
       points={[
-        `Skip Score ${pool.score} predicted this night a day early, so the pool opens before students start ordering one by one.`,
-        "Only 4 nearby restaurants, with meals under budget, so every order can ride in a shared batch.",
-        `Free delivery unlocks at ${pool.minOrders} orders. One drop at ${pool.gate}, ${pool.dropLabel}.`,
+        `The system predicted this night a day early (Skip Score ${pool.score}), so one alert goes out before students start ordering one by one.`,
+        "Students choose from just 4 nearby restaurants with meals under budget. Fewer restaurants means every order can share a rider.",
+        `At ${pool.minOrders} orders, delivery becomes free for everyone. All food arrives at ${pool.gate} at ${pool.dropLabel}.`,
       ]}
       tools={["search_restaurants", "get_restaurant_menu"]}
     >
@@ -69,16 +71,16 @@ export default function PoolScreen({ day, live, onPick }) {
 
         <div className="row between deals-head">
           <h3>Tonight's pool deals</h3>
-          <span className={`badge ${deals?.source === "swiggy-mcp" ? "live" : deals?.source === "swiggy-snapshot" ? "snap" : "mock"}`}>
-            {deals?.source === "swiggy-mcp" ? "Live from Swiggy MCP"
-              : deals?.source === "swiggy-snapshot" ? `Swiggy MCP data · ${new Date(deals.snapshotAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`
-              : "Mock data"}
-          </span>
+          {deals && (
+            <Source kind={sourceKind(deals.source)}>
+              {deals.source === "swiggy-snapshot" ? `Swiggy data · ${new Date(deals.snapshotAt).toLocaleString("en-IN", { day: "numeric", month: "short" })}` : undefined}
+            </Source>
+          )}
         </div>
         {err && <p className="error">{err}</p>}
         {deals?.stale && <p className="muted tiny">Showing the last live Swiggy results (Swiggy is busy right now).</p>}
-        {deals?.liveError && <p className="warn">Live Swiggy data unavailable ({deals.liveError}). Showing mock data.</p>}
-        {!deals && !err && <p className="muted">Finding deals near campus… (the first live load reads several real menus and can take ~30 s)</p>}
+        {deals?.liveError && <p className="warn">Live Swiggy data unavailable ({deals.liveError}). Showing sample data.</p>}
+        {!deals && !err && <p className="muted"><span className="spinner" /> Finding deals near campus… (the first live load can take ~30 s)</p>}
         {deals?.deals.length === 0 && <p className="muted">No deals under ₹{budget}. Try a higher budget.</p>}
         <ul className="deals">
           {deals?.deals.map(({ restaurant, item }) => (
@@ -102,9 +104,8 @@ export default function PoolScreen({ day, live, onPick }) {
             </li>
           ))}
         </ul>
-        <p className="muted tiny">Only {deals ? new Set(deals.deals.map((d) => d.restaurant.id)).size : "a few"} restaurants per pool, so every order can be batched.</p>
-        {!live && deals?.source !== "swiggy-snapshot" && <p className="muted tiny">Connect Swiggy (top right) to load real restaurants near campus.</p>}
-        {deals?.snapshotAt && <p className="muted tiny">Restaurants picked from the last Swiggy sweep by rating, speed, distance and meals under budget (Dashboards › Swiggy data).</p>}
+        
+        <p className="muted tiny center tap-hint">Tap a deal to continue →</p>
     </Stage>
   );
 }

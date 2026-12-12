@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import Stage from "./Stage.jsx";
+import { EmptyStep } from "../ui.jsx";
 
 const STAGES = [
   { t: "Pool closed", d: (o) => `${o.pool.count} orders · ${o.pool.trips} batched trips instead of ${o.pool.count}` },
@@ -26,17 +27,18 @@ export default function GateScreen({ order, onBack, onRider }) {
     return () => clearInterval(t);
   }, [order]);
 
-  if (!order) return <section><p className="muted">Join a pool first.</p><button className="btn" onClick={onBack}>← Back to pool</button></section>;
+  if (!order) return <EmptyStep title="Pay in the cart first" text="This screen follows one student's order from the pool to the gate. Pay for a deal in the cart to see it." action="← Go to the cart" onAction={onBack} />;
   const arrived = stage === STAGES.length - 1;
 
   return (
     <Stage
-      kicker={`Step 5 · Student · ${arrived ? "8:32 pm" : "8:05 pm"}`}
+      step={5} who="student" when={arrived ? "8:32 pm" : "8:05 pm"}
       title={`One drop at ${order.pool.gate}, not ${order.pool.count} riders at the gate`}
+      lead="The order tracker plays out the evening in a few seconds."
       points={[
-        `The pool closed with ${order.pool.count} orders, batched into ${order.pool.trips} trips.`,
-        "Restaurants cook to a fixed slot, so food arrives together and hot.",
-        "Students show an OTP at the gate. The next morning, one tap rates the mess dish, and next week's Skip Score learns from it.",
+        `The pool closed with ${order.pool.count} orders, which go out as ${order.pool.trips} batched trips.`,
+        "Restaurants knew the slot a day ahead, so they cook to it and food arrives together and hot.",
+        "Students show an OTP at the gate. Next morning, one tap rates the mess dish, and next week's Skip Score learns from it.",
       ]}
       simulated={["batch dispatch", "gate handover & OTP", "other pool members"]}
       time={arrived ? "8:32" : "8:05"}

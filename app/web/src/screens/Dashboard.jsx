@@ -2,36 +2,46 @@ import { useEffect, useState } from "react";
 import { api, rupee } from "../api.js";
 import { BarChart, CompareChart, ORANGE, BLUE } from "./Charts.jsx";
 import SwiggyData from "./SwiggyData.jsx";
+import { ScreenHeader, Source } from "../ui.jsx";
 
+// Ordered as the pitch tells it: who benefits first, then the money, then the evidence.
 const TABS = [
-  ["restaurant", "Restaurant forecast"],
-  ["swiggy", "Swiggy data"],
-  ["ops", "Swiggy ops"],
-  ["mess", "Mess report"],
-  ["proof", "Proof: does it predict?"],
-  ["money", "Unit economics"],
+  { id: "money", label: "Unit economics", who: "Swiggy", desc: "What one pool night saves per order, for Swiggy and for the student. Edit the assumptions to match your data." },
+  { id: "restaurant", label: "Restaurant forecast", who: "Restaurants", desc: "Partner restaurants get tomorrow's expected orders and prep tickets a day ahead, so they cook to the drop slot." },
+  { id: "ops", label: "Rider planning", who: "Swiggy ops", desc: "Across all hostels: how many riders campus needs in the 8–9 pm slot, with and without pooling." },
+  { id: "mess", label: "Mess report", who: "Mess committee", desc: "Anonymous, dish-level feedback: which dishes push students to skip dinner." },
+  { id: "proof", label: "Does it predict?", who: "Evidence", desc: "Our campus research (survey + gate counts) against the Skip Score. Only real data is shown here." },
+  { id: "swiggy", label: "Swiggy market data", who: "Evidence", desc: "What Swiggy MCP shows around campus: restaurants, prices, offers, and which ones the pool picks." },
 ];
 
 export default function Dashboard() {
-  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get("tab") || "restaurant");
+  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get("tab") || "money");
   const [d, setD] = useState(null);
   const load = () => api.dashboard().then(setD);
   useEffect(() => { load(); }, []);
   if (!d) return <p className="muted">Loading…</p>;
 
+  const cur = TABS.find((t) => t.id === tab) || TABS[0];
+
   return (
     <section>
-      <p className="kicker">Step 7 · Restaurants, Swiggy &amp; the mess</p>
-      <h1>Dashboards</h1>
-      <div className="tabs">
-        {TABS.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
+      <ScreenHeader step={7} who="business" when="Every day"
+        title="The impact: who gets what"
+        lead="The same Skip Score that alerts students also drives forecasts for restaurants, rider planning for Swiggy and feedback for the mess. Pick a view below." />
+      <div className="tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={cur.id === t.id} className={cur.id === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
+            <small>{t.who}</small>{t.label}
+          </button>
+        ))}
       </div>
-      {tab === "restaurant" && <Restaurant d={d} />}
-      {tab === "swiggy" && <SwiggyData />}
-      {tab === "ops" && <Ops />}
-      {tab === "mess" && <Mess d={d} />}
-      {tab === "proof" && <Proof d={d} reload={load} />}
-      {tab === "money" && <Money d={d} />}
+      <p className="tab-desc">{cur.desc}</p>
+      {cur.id === "restaurant" && <Restaurant d={d} />}
+      {cur.id === "swiggy" && <SwiggyData />}
+      {cur.id === "ops" && <Ops />}
+      {cur.id === "mess" && <Mess d={d} />}
+      {cur.id === "proof" && <Proof d={d} reload={load} />}
+      {cur.id === "money" && <Money d={d} />}
     </section>
   );
 }
@@ -61,7 +71,7 @@ function Restaurant({ d }) {
       <div className="card">
         <div className="row between">
           <h3>Prep tickets for tomorrow's pool ({t.day}, {d.prep.dropLabel} drop)</h3>
-          <span className={`badge ${d.prep.source === "swiggy-mcp" ? "live" : "mock"}`}>{d.prep.source === "swiggy-mcp" ? "Restaurants from Swiggy MCP" : "Mock restaurants"}</span>
+          <Source kind={d.prep.source === "swiggy-mcp" ? "live" : "sample"}>{d.prep.source === "swiggy-mcp" ? "Restaurants from Swiggy" : "Sample restaurants"}</Source>
         </div>
         <div className="tickets">
           {d.prep.restaurants.map((r) => (
@@ -207,8 +217,8 @@ function Proof({ d, reload }) {
           </>
         ) : (
           <div className="empty">
-            <p><b>No research data yet.</b> This chart is the centrepiece of slide 1, so it only shows your real data.</p>
-            <p className="muted">1. Export your Google Form responses as CSV and import them. 2. Fill in <code>research/gate-log-template.csv</code> for a few nights and import it.</p>
+            <p><b>No research data loaded yet.</b> This chart only ever shows real campus data, never sample numbers.</p>
+            <p className="muted">To load it: (1) import the survey responses CSV from Google Forms, (2) import the gate log CSV (<code>research/gate-log-template.csv</code>) with rider counts for a few nights.</p>
           </div>
         )}
       </div>
@@ -250,25 +260,29 @@ function Money({ d }) {
   const set = (k) => (ev) => setQ({ ...q, [k]: Number(ev.target.value) });
 
   return (
-    <div className="grid2">
+    <div className="grid2 money">
+      <div className="card hero">
+        <h3>One hostel, one pool night</h3>
+        <div className="kpi-row">
+          <div className="kpi"><small>Delivery cost per order</small><b>{rupee(e.costPerOrderToday)} <span>→</span> {rupee(e.costPerOrderPooled)}</b></div>
+          <div className="kpi"><small>Swiggy saves per order</small><b className="good">{rupee(e.savingPerOrder)}</b></div>
+        </div>
+        <div className="stats">
+          <div><small>Rider trips</small><b>{e.tripsToday} → {e.tripsPooled}</b></div>
+          <div><small>Student saves per order</small><b>{rupee(e.studentSavingPerOrder)}</b></div>
+          <div><small>Saved per pool night</small><b>{rupee(e.savingPerNight)}</b></div>
+          <div><small>Per hostel per month</small><b>{rupee(e.savingPerNight * 8)}</b></div>
+        </div>
+        <p className="tip-box">Monthly figure assumes 2 pool nights a week. The saving pays for free delivery and still leaves margin, while riders are paid 1.5× per batched trip.</p>
+      </div>
       <div className="card">
-        <h3>Assumptions (edit to match your data)</h3>
+        <h3>Assumptions <span className="muted tiny">(edit to match your data)</span></h3>
         <label className="field">Orders from one hostel on a pool night<input type="number" value={q.orders} onChange={set("orders")} /></label>
         <label className="field">Last-mile cost per rider trip (₹)<input type="number" value={q.costPerTrip} onChange={set("costPerTrip")} /></label>
         <label className="field">Bags one rider carries<input type="number" value={q.bagsPerTrip} onChange={set("bagsPerTrip")} /></label>
         <label className="field">Restaurants in the pool<input type="number" value={q.restaurantsInPool} onChange={set("restaurantsInPool")} /></label>
         <label className="field">Delivery fee a student pays today (₹)<input type="number" value={q.studentFeeToday} onChange={set("studentFeeToday")} /></label>
-        <p className="muted tiny">Source for trip cost: Redseer estimates ~₹60–65 delivery cost on a ₹200 food order. Batched trips here pay riders 1.5× per trip.</p>
-      </div>
-      <div className="card">
-        <h3>One hostel, one pool night</h3>
-        <div className="stats">
-          <div><small>Rider trips</small><b>{e.tripsToday} → {e.tripsPooled}</b></div>
-          <div><small>Delivery cost per order</small><b>{rupee(e.costPerOrderToday)} → {rupee(e.costPerOrderPooled)}</b></div>
-          <div><small>Swiggy saves per order</small><b>{rupee(e.savingPerOrder)}</b></div>
-          <div><small>Student saves per order</small><b>{rupee(e.studentSavingPerOrder)}</b></div>
-        </div>
-        <p className="tip-box">Saving per night: <b>{rupee(e.savingPerNight)}</b>. At 2 pool nights a week that's about <b>{rupee(e.savingPerNight * 8)}</b> per hostel per month, which pays for free delivery and leaves margin.</p>
+        <p className="muted tiny">Source for trip cost: Redseer estimates ~₹60–65 delivery cost on a ₹200 food order.</p>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { ScreenHeader } from "../ui.jsx";
+
 // Layout for the phone screens: what's happening (left) + the phone (right).
 // The left column narrates the video and names the Swiggy MCP tools in use.
 
@@ -14,23 +16,31 @@ export function Phone({ time = "5:30", children }) {
   );
 }
 
-export default function Stage({ kicker, title, points = [], tools = [], simulated, time, children }) {
+export default function Stage({ step, who = "student", when, title, lead, points = [], tools = [], simulated, time, children }) {
   return (
     <section className="stage">
       <div className="stage-copy">
-        <p className="kicker">{kicker}</p>
-        <h1>{title}</h1>
-        <ul className="points">{points.map((p) => <li key={p}>{p}</li>)}</ul>
-        {tools.length > 0 && (
-          <div className="tools">
-            <small>Swiggy MCP tools on this screen</small>
-            <div className="row">{tools.map((t) => <code key={t}>{t}</code>)}</div>
+        <ScreenHeader step={step} who={who} when={when} title={title} lead={lead} />
+        {points.length > 0 && (
+          <div className="why">
+            <small className="label">What's happening</small>
+            <ol className="points">{points.map((p, i) => <li key={i}>{p}</li>)}</ol>
           </div>
         )}
-        {simulated && (
-          <div className="tools sim">
-            <small>Simulated in the prototype</small>
-            <div className="row">{simulated.map((t) => <code key={t}>{t}</code>)}</div>
+        {(tools.length > 0 || simulated) && (
+          <div className="provenance">
+            {tools.length > 0 && (
+              <div>
+                <small className="label"><i className="dot live" />Real Swiggy MCP calls on this screen</small>
+                <div className="row">{tools.map((t) => <code key={t}>{t}</code>)}</div>
+              </div>
+            )}
+            {simulated && (
+              <div>
+                <small className="label"><i className="dot sim" />Simulated for the demo</small>
+                <div className="row">{simulated.map((t) => <span className="sim-tag" key={t}>{t}</span>)}</div>
+              </div>
+            )}
           </div>
         )}
       </div>

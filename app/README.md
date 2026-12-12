@@ -43,7 +43,7 @@ In live mode the app calls these Swiggy MCP Food tools:
 
 If the login fails (for example, Swiggy hasn't allow-listed localhost for this competition), the app stays in **mock mode** with sample restaurants and labels everything "Mock data". Email swiggyforstudents@swiggy.in / builders@swiggy.in for competition access.
 
-## Swiggy data sweep (Dashboards › Swiggy data)
+## Swiggy data sweep (Impact › Swiggy market data)
 
 One button reads everything useful from Swiggy MCP around campus, with **read-only tools only**
 (`search_restaurants`, `search_menu`, `get_restaurant_menu`, `fetch_food_coupons`), about 1 call per second:
@@ -60,23 +60,31 @@ data if the login expires during recording. The cart still calls Swiggy live whe
 
 ## Screens (= video order)
 
+The app opens on an **Overview** page (`/?screen=intro`) that explains the idea, the before/after numbers,
+the four chapters and how to read the data labels, so a first-time reviewer knows what they are looking at.
+The top bar groups the steps into four chapters: **Predict → Student → Deliver → Impact**. Every screen starts with
+who is on screen (student, delivery partner, …), the step number and one sentence of context, and every list is
+labelled **Live Swiggy data**, **Swiggy data snapshot**, **Sample data** or **Simulated**. Dotted-underlined terms
+(Skip Score, hostel pool, Swiggy MCP…) explain themselves on hover.
+
 | # | Screen | What it shows | Shortcut URL |
 |---|---|---|---|
-| 1 | Menu | Menu photo → structured weekly menu (AI) | `/?screen=menu` |
-| 2 | Skip Score | Heatmap, "why this score", forecast, exam-eve/rain toggles | `/?screen=score` |
-| 3 | Hostel pool | Notification, live count, countdown, budget/diet deals from Swiggy | `/?screen=pool` |
-| 4 | Cart | Real Swiggy cart pricing, ₹0 pool delivery, live coupons | via a deal |
-| 5 | Gate drop | Batch status, pickup OTP, next-morning 👍/👎 that updates the dish's skip rating | via checkout |
-| 6 | Rider | Batched trips, bag list (your bag highlighted, others masked), earnings per hour | `/?screen=rider` |
-| 7 | Dashboards | Restaurant forecast + **prep tickets**, **Swiggy ops** (campus riders needed), mess report, **proof chart**, unit economics | `/?screen=dash` |
+| 0 | Overview | The pitch in one page, before/after on a bad-menu night, how to read the prototype | `/?screen=intro` |
+| 1 | Read the menu | Menu photo → structured weekly menu (AI) | `/?screen=menu` |
+| 2 | Skip Score | Pool nights this week, "why this score", forecast, exam-eve/rain toggles | `/?screen=score` |
+| 3 | Join the pool | Notification, live count, countdown, budget/diet deals from Swiggy | `/?screen=pool` |
+| 4 | Cart | Real Swiggy cart pricing, ₹0 pool delivery, live coupons (opens with the first deal if none was picked) | `/?screen=cart` |
+| 5 | Gate pickup | Batch status, pickup OTP, next-morning 👍/👎 that updates the dish's skip rating | via checkout |
+| 6 | Rider | Why riders earn more, batched trips, bag list (your bag highlighted, others masked) | `/?screen=rider` |
+| 7 | Impact | Unit economics, restaurant forecast + prep tickets, rider planning, mess report, **proof chart**, Swiggy market data | `/?screen=dash` (`&tab=proof` etc.) |
 
-**Demo controls** (bottom of every page, collapsed): reset the pool and countdown before each take, clear ratings, and clear your real Swiggy cart.
+**Presenter controls** (bottom right of every page, collapsed): reset the pool and countdown before each take, clear ratings, and clear your real Swiggy cart.
 
 The pool counter starts at 6 and climbs by one every 3 seconds, so "Free delivery unlocked" happens on camera about 12 seconds after you open the pool.
 
 ## Load your research data
 
-Dashboards → **Proof: does it predict?**
+Impact → **Does it predict?**
 - **Import survey CSV:** Google Forms → Responses → Download CSV (survey v2). The app finds the questions by their wording. Dish ratings from Q4/Q5 then feed the Skip Score (dishes named by 5+ people).
 - **Import gate log CSV:** fill in `research/gate-log-template.csv`. The forecast is then calibrated on your real counts.
 

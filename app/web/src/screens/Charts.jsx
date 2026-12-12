@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-const INK = "#3b2a1a", MUTED = "#8a7a6a", GRID = "#eee4da";
-export const ORANGE = "#e8590c", BLUE = "#1c7ed6";
+const INK = "#1f1915", MUTED = "#776b62", GRID = "#efe9e2";
+export const ORANGE = "#e2550b", BLUE = "#1c7ed6";
 
 /** Single-series vertical bars. data: [{ label, value, highlight, tip }] */
 export function BarChart({ data, height = 200, unit = "", ariaLabel }) {
@@ -29,7 +29,7 @@ export function BarChart({ data, height = 200, unit = "", ariaLabel }) {
             <g key={d.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={pad.l + i * bw} y={pad.t} width={bw} height={H - pad.t - pad.b} fill="transparent" />
               <path d={`M${x},${H - pad.b} V${top + 4} Q${x},${top} ${x + 4},${top} H${x + w - 4} Q${x + w},${top} ${x + w},${top + 4} V${H - pad.b} Z`}
-                fill={d.highlight ? ORANGE : "#ffc9a3"} opacity={hover === null || hover === i ? 1 : 0.6} />
+                fill={d.highlight ? ORANGE : "#f6cfb4"} opacity={hover === null || hover === i ? 1 : 0.6} />
               {d.highlight && <text x={x + w / 2} y={top - 5} textAnchor="middle" fontSize="11" fill={INK}>{d.value}{unit}</text>}
               <text x={x + w / 2} y={H - 8} textAnchor="middle" fontSize="11" fill={MUTED}>{d.label}</text>
             </g>

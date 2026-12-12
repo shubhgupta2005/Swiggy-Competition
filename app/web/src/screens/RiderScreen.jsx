@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, rupee } from "../api.js";
 import { Phone } from "./Stage.jsx";
+import { ScreenHeader, Term } from "../ui.jsx";
 
-export default function RiderScreen({ onDash }) {
+export default function RiderScreen() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
   useEffect(() => { api.rider().then(setD).catch((e) => setErr(e.message)); }, []);
@@ -16,12 +17,9 @@ export default function RiderScreen({ onDash }) {
 
   return (
     <section>
-      <p className="kicker">Step 6 · Delivery partner · 8:10 pm</p>
-      <h1>Delivery partner: one pickup, one drop</h1>
-      <p className="lead">
-        Tonight's {d.pool.hostel} pool has {d.pool.count} orders. Instead of {d.pool.count} separate trips and {d.pool.count} waits at the gate,
-        they go out as <b>{d.trips.length} batched trips</b>.
-      </p>
+      <ScreenHeader step={6} who="rider" when="8:10 pm"
+        title="One pickup, one drop"
+        lead={<>Tonight's {d.pool.hostel} pool has {d.pool.count} orders. Instead of {d.pool.count} separate trips and {d.pool.count} waits at the gate, they go out as <b>{d.trips.length} <Term k="batched trip">batched trips</Term></b>.</>} />
 
       <div className="grid2">
         {t && (
@@ -53,23 +51,23 @@ export default function RiderScreen({ onDash }) {
 
         <div>
           <div className="card">
+            <h3>Why riders earn more</h3>
+            <div className="stats two">
+              <div><small>Single-order trip</small><b>{rupee(p.perSingleTrip)} / {p.singleTripMin} min</b></div>
+              <div><small>Batched trip</small><b>{rupee(p.perBatchTrip)} / {p.batchTripMin} min</b></div>
+              <div><small>Earnings per hour</small><b>{rupee(perHourSingle)} → {rupee(perHourBatch)}</b></div>
+              <div><small>Waits at the gate</small><b>{d.pool.count} → {d.trips.length}</b></div>
+            </div>
+            <p className="muted tiny">Assumptions: ₹60 per single-order trip (~₹60–65 last-mile cost, Redseer); batched trips pay 1.5×. Other students in the pool are simulated and their room numbers masked.</p>
+          </div>
+          <div className="card">
             <h3>All trips tonight</h3>
             <table className="data">
               <thead><tr><th>Trip</th><th>Restaurant</th><th>Bags</th></tr></thead>
               <tbody>{d.trips.map((x) => <tr key={x.trip}><td>{x.trip}</td><td>{x.restaurant}</td><td>{x.bags.length}</td></tr>)}</tbody>
             </table>
           </div>
-          <div className="card">
-            <h3>Why riders win</h3>
-            <div className="stats">
-              <div><small>Single-order trip</small><b>{rupee(p.perSingleTrip)} / {p.singleTripMin} min</b></div>
-              <div><small>Batched trip</small><b>{rupee(p.perBatchTrip)} / {p.batchTripMin} min</b></div>
-              <div><small>Earnings per hour</small><b>{rupee(perHourSingle)} → {rupee(perHourBatch)}</b></div>
-              <div><small>Waits at the gate</small><b>{d.pool.count} → {d.trips.length}</b></div>
-            </div>
-            <p className="muted tiny">Assumptions: ₹60 per single-order trip (~₹60–65 last-mile cost, Redseer); batched trips pay 1.5×. Other students in the pool are simulated; room numbers are masked.</p>
-          </div>
-          <button className="link" onClick={onDash}>See the restaurant, mess and Swiggy dashboards →</button>
+          
         </div>
       </div>
     </section>

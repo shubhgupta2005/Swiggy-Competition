@@ -13,7 +13,7 @@ export default function DemoControls({ live, onChange }) {
 
   return (
     <div className="demo">
-      <button className="link" onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"} demo controls</button>
+      <button className="link" onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"} presenter controls</button>
       {open && (
         <div className="row">
           <button className="chip" onClick={run("Pool reset", api.resetDemo)}>↺ Reset pool & countdown</button>
