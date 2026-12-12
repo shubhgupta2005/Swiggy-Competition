@@ -1,6 +1,7 @@
 // Small shared pieces that make every screen read the same way for a first-time viewer:
 // who is on screen, which step this is, and what is real vs simulated.
 import { useState } from "react";
+import BorderGlow from "./components/BorderGlow.jsx";
 
 export const PERSONAS = {
   system: { label: "Mess Bunk Mode", note: "runs automatically" },
@@ -71,5 +72,16 @@ export function EmptyStep({ title, text, action, onAction }) {
       <p className="muted">{text}</p>
       {action && <button className="btn" onClick={onAction}>{action}</button>}
     </div>
+  );
+}
+
+/** BorderGlow with the app's warm palette, so every glowing card matches. */
+export function Glow({ children, className = "", radius = 14 }) {
+  return (
+    <BorderGlow className={`glow ${className}`} backgroundColor="#ffffff" borderRadius={radius}
+      glowColor="24 95 62" glowRadius={28} glowIntensity={0.9} edgeSensitivity={25} coneSpread={22}
+      colors={["#ff8a3d", "#ffc078", "#e2550b"]} fillOpacity={0.35}>
+      {children}
+    </BorderGlow>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, rupee } from "../api.js";
 import { BarChart, CompareChart, ORANGE, BLUE } from "./Charts.jsx";
 import SwiggyData from "./SwiggyData.jsx";
-import { ScreenHeader, Source } from "../ui.jsx";
+import { Glow, ScreenHeader, Source } from "../ui.jsx";
 
 // Ordered as the pitch tells it: who benefits first, then the money, then the evidence.
 const TABS = [
@@ -261,6 +261,7 @@ function Money({ d }) {
 
   return (
     <div className="grid2 money">
+      <Glow>
       <div className="card hero">
         <h3>One hostel, one pool night</h3>
         <div className="kpi-row">
@@ -275,6 +276,7 @@ function Money({ d }) {
         </div>
         <p className="tip-box">Monthly figure assumes 2 pool nights a week. The saving pays for free delivery and still leaves margin, while riders are paid 1.5× per batched trip.</p>
       </div>
+      </Glow>
       <div className="card">
         <h3>Assumptions <span className="muted tiny">(edit to match your data)</span></h3>
         <label className="field">Orders from one hostel on a pool night<input type="number" value={q.orders} onChange={set("orders")} /></label>

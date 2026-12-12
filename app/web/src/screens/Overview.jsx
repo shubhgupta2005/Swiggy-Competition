@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, rupee } from "../api.js";
-import { Source, Term } from "../ui.jsx";
+import { Glow, Source, Term } from "../ui.jsx";
 
 // The landing page: what this is, why it matters, how to read the prototype.
 // A reviewer should understand the whole idea here before clicking anything.
@@ -51,6 +51,7 @@ export default function Overview({ go }) {
         <p className="muted tiny">7 short screens, about 3 minutes. Use the steps at the top or the Next button at the bottom.</p>
       </section>
 
+      <Glow>
       <section className="compare" aria-label="Before and after on one bad-menu night">
         <div className="compare-col before">
           <small className="label">Today, on a bad-menu night</small>
@@ -70,18 +71,21 @@ export default function Overview({ go }) {
           </ul>
         </div>
       </section>
+      </Glow>
 
       <section>
         <h2 className="section-title">How it works</h2>
         <div className="chapters">
           {CHAPTERS.map((c) => (
-            <button key={c.n} className="chapter" onClick={() => go(c.go)}>
+            <Glow key={c.n}>
+            <button className="chapter" onClick={() => go(c.go)}>
               <span className="chapter-n">{c.n}</span>
               <b>{c.title}</b>
               <small className="muted">{c.who}</small>
               <p>{c.text}</p>
               <span className="chapter-go">See it →</span>
             </button>
+            </Glow>
           ))}
         </div>
       </section>

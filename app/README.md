@@ -101,3 +101,11 @@ orders = hostel size × (base + (max − base) × (score/100)²)
 ```
 
 Dish aversion starts from a seed list and is replaced by survey data. `base`/`max` are fitted to the gate log.
+
+## Fonts and effects
+
+- **Gotham** is bundled in `web/src/assets/fonts/` from the team's own font files. Gotham is a commercial
+  typeface (Hoefler&Co); check that you have the right to use it before publishing or sharing the app.
+  It has no ₹ or → glyphs, so Inter (Google Fonts) stays in the font stack for those characters.
+- **BorderGlow** (`web/src/components/BorderGlow.jsx`, from React Bits) adds an orange edge glow on hover to
+  the Overview cards and the Unit economics card. Change the colours in `Glow` in `web/src/ui.jsx`.
