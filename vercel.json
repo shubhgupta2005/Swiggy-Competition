@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd app/web && npm ci",
+  "buildCommand": "cd app/web && VITE_DEMO=1 npx vite build",
+  "outputDirectory": "app/web/dist"
+}
